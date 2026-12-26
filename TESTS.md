@@ -5,11 +5,13 @@ The package was built, installed from the wheel in a new environment, and tested
 
 | | Result |
 |---|---|
-| Haystack 3.6.0, Python 3.12 (latest on PyPI), without network | 31 passed |
+| Haystack 3.6.0, Python 3.12 (latest on PyPI), without network | 32 passed |
 | The same, real EOS and real model | 4 passed; `examples/pipeline.py` ran |
 | Haystack 3.0.0 (oldest accepted), Python 3.12, without network | 31 passed |
 | Haystack 3.6.0, Python 3.11, from the source folder, without network | 31 passed |
 | Official deepset template (commit f94b192) with this folder copied in, its zip installed in a new Python 3.12 environment | The template's 9 tests passed; a YAML pipeline with the type names of the platform ran with the real EOS and the real model |
+
+**The clean context** (26 December 2026, EOS 1.12.0): a passage about parking and one about storage are taken out of a question about a treatment. Run from the source folder; the installed package, the oldest version and the deepset template were tested before this change (31 tests).
 
 **Without network** (`tests/test_common.py`, `tests/test_haystack.py`), with a fake EOS on this computer: the 10 golden cases through the public function, true and false answer, single rewrite, Think deeper, Online check, date, off, EOS down, wrong key, 429 and 503 then a reply, unknown action, 65 passages, no documents, context with passages from the graph, hidden instructions, the other functions, async, key never shown, 60 async answers at once.
 
