@@ -86,7 +86,7 @@ class EOSAnswerVerifier(_Base):
         :param api_key: EOS key. Default: the environment variable EOS_API_KEY.
         :param application: EOS application name. Keeps the memory of different applications apart.
         :param eos: EOS – Epistemic Operating System. Off = EOS is not called and nothing is checked.
-        :param think_deeper: Think deeper: the same model reads every accepted sentence again in different ways. Slower and stricter.
+        :param think_deeper: Think deeper: the same model also reads again the article or section that a sentence names. Slower and stricter.
         :param online_check: Online check: a second look on the web, after the check on your documents. Your documents are not sent.
         :param as_of: Evaluate as of (YYYY-MM-DD). Default: today.
         :param show_report: Show the report under the answer, in `output` and `answers`.
