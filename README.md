@@ -1,0 +1,137 @@
+# Geodesia EOS for Haystack
+
+Every sentence of an AI answer is checked against your documents by Geodesia EOS. When a sentence does not hold, it is stopped or rewritten once.
+
+All judgements come from your EOS service (Epistemic Operating System). This package only connects Haystack to it: it contains no model and no judgement of its own, and it does not write the answers: your model does.
+
+## Requirements
+
+- A running EOS service (tested with 1.11) and its key.
+- Python 3.11 or newer, Haystack 3.
+
+## Install
+
+The package is not on PyPI. Build it from this folder and install it:
+
+    pip install build && python -m build
+    pip install dist/geodesia_eos_haystack-0.1.0-py3-none-any.whl
+
+## Example
+
+```python
+from haystack_integrations.components.connectors.geodesia_eos import EOSAnswerVerifier, EOSContextChecker
+
+p.add_component("context", EOSContextChecker())                          # EOS_URL and EOS_API_KEY from the environment
+p.add_component("verify", EOSAnswerVerifier(chat_generator=llm))         # without chat_generator nothing is rewritten
+p.connect("retriever.documents", "context.documents")
+p.connect("context.documents", "prompt.documents")
+p.connect("llm.replies", "verify.answer")
+p.connect("context.documents", "verify.documents")                       # EOS reads what the model read
+```
+
+A typical pipeline: *retriever → EOSContextChecker → prompt builder → chat generator → EOSAnswerVerifier → ConditionalRouter*. Complete example: [examples/pipeline.py](examples/pipeline.py).
+
+Routing on the outcome:
+
+```python
+ConditionalRouter([
+    {"condition": "{{deliverable}}", "output": "{{output}}", "output_name": "deliver", "output_type": str},
+    {"condition": "{{action == 'RETRIEVE'}}", "output": "{{output}}", "output_name": "search_again", "output_type": str},
+    {"condition": "{{True}}", "output": "{{output}}", "output_name": "person", "output_type": str}])
+```
+
+## The components
+
+| Component | What it does | Outputs |
+|---|---|---|
+| `EOSContextChecker` | Before the answer: enough or not, what is missing, suggested searches, hidden instructions. Adds passages from the EOS graph when something is missing | `documents`, `enough`, `action`, `missing`, `searches`, `hidden_instructions`, `text`, `result` |
+| `EOSAnswerVerifier` | Checks every sentence. With a chat generator, rewrites once what does not hold and checks again | `output` (the text to show), `action`, `deliverable`, `report`, `answers`, `result` |
+| `EOSPromptCorrector` | A corrected prompt from a template that holds `[[CONTEXT]]` exactly once | `prompt`, `modified`, `verified`, `result` |
+| `EOSMemory` | `what`: `conflicts`, `proposals`, `history`, `to_review`, or `receipt` with an `evaluation_id` | `text`, `result` |
+| `EOSStatus` | Is EOS ready, and what is switched on | `ready`, `text`, `result` |
+| `EOSDocumentLoader` | Loads documents into the EOS graph and passes them on, so it can stay in an indexing pipeline | `documents`, `complete`, `text`, `result` |
+
+All have `run` and `run_async`, can be saved in YAML, and can be given to an agent with `ComponentTool`.
+
+Loading takes all the pieces of each document, in reading order. EOS knows a document by `file_path`, `source`, `file_name` or `title` in `meta`, otherwise by the id of the whole document: use the same names when you load and when you check.
+
+## Options
+
+| Option | Name in the other plugins | Default | Meaning |
+|---|---|---|---|
+| `url` | EOS address | `EOS_URL` | For example `http://192.168.1.20:8791` |
+| `api_key` | EOS key | `EOS_API_KEY` | A Haystack `Secret`. Saved as the name of its environment variable, never in clear |
+| `application` | EOS application name | `haystack` | Keeps the memory of different applications apart. Lowercase letters, digits, `.`, `_`, `-`; any other name becomes `default` |
+| `eos` | EOS – Epistemic Operating System | on | Off = EOS is not called and nothing is checked |
+| `think_deeper` | Think deeper | off | The same model reads every accepted sentence again in different ways. Slower and stricter: it can also stop true sentences |
+| `online_check` | Online check | off | A second look on the web, after the check on your documents. Your EOS administrator must have switched it on. It never changes the check on your documents |
+| `as_of` | Evaluate as of (YYYY-MM-DD) | today | Only versions in force on this day count. A date written in another way gives `NOT_VERIFIED` |
+| `show_report` | Show the report | on | Adds the report under the answer |
+| `timeout` | | 100 (loading: 600) | Seconds for one check, waiting included. EOS busy: the package waits and tries again inside this time |
+
+`eos`, `think_deeper`, `online_check` and `as_of` can also be given to `run`, for one question.
+
+## Outcomes
+
+| `action` | Meaning |
+|---|---|
+| `ACCEPT` | Supported by the sources. If `deliverable` is false, EOS accepted it with a flag: use it with caution |
+| `RETRIEVE` | Information is missing: search again |
+| `REGENERATE` | Part of the answer does not hold: rewrite it |
+| `VERIFY` | Verify it before using it |
+| `REVIEW` | A person needs to check it |
+| `ABSTAIN` | With these sources it is better not to answer |
+| `NOT_VERIFIED` | EOS gave no judgement: it did not reply, the key is wrong, the date is not valid, there are no documents, or more than 64 passages |
+| `OFF` | EOS was switched off: nobody checked the answer |
+
+**Treat an answer as verified only when `deliverable` is true.** `verified` means that EOS gave a judgement, not that the answer is right.
+When `deliverable` is false the text to show is the part the sources support, or a refusal. With `NOT_VERIFIED` it is the draft with a warning in front.
+
+In the report each sentence is 🟢 confirmed, 🔴 wrong, not in the documents found or stopped, or 🟠 not confirmed.
+
+## In the deepset AI Platform (Haystack Enterprise Platform)
+
+The platform takes your components from a copy of its [template](https://github.com/deepset-ai/dc-custom-component-template), one package for the whole organisation. Copy this folder into it:
+
+    cp -r src/haystack_integrations/components/connectors/geodesia_eos TEMPLATE/src/dc_custom_component/components/
+
+If you upload by a GitHub release, the template also runs its own style checks. Keep this folder out of them with these lines in `TEMPLATE/pyproject.toml`:
+
+    [[tool.mypy.overrides]]
+    module = "dc_custom_component.components.geodesia_eos.*"
+    ignore_errors = true
+
+    [tool.black]
+    extend-exclude = "components/geodesia_eos"
+
+    [tool.ruff]
+    extend-exclude = ["src/dc_custom_component/components/geodesia_eos"]
+
+Raise the version in `TEMPLATE/src/dc_custom_component/__about__.py` and upload it as its README says (an organisation admin is needed). No extra dependency is needed. In YAML the type is `dc_custom_component.components.geodesia_eos.components.EOSAnswerVerifier`.
+Add the key on the Secrets page with the name `EOS_API_KEY`, write the address in `url`. The platform must be able to reach your EOS. Connect `answers` to the output of the pipeline.
+
+This was **not tried on the platform**: we have no account. See [TESTS.md](TESTS.md).
+
+## What leaves your network
+
+This package calls only your EOS address, and your chat generator for the rewrite. No telemetry.
+
+- **To EOS:** the question, the passages with title, file name and dates, the answer. EOS updates its memory and stores a receipt. Loading documents sends their full text, which EOS keeps.
+- **Online check, only if you turn it on:** EOS sends to the web the sentences, the references and search words made from them. Your documents are not sent. The report lists what was sent.
+- The key is never written in logs, errors, reports or `repr`.
+- Haystack itself sends anonymous usage data to deepset unless you set `HAYSTACK_TELEMETRY_ENABLED=False`.
+
+## Limits
+
+- **EOS can be wrong.** Keep a person in charge of decisions that matter. If a document is wrong, an answer that repeats it can be confirmed.
+- If EOS does not reply, the result is `NOT_VERIFIED`, never "verified".
+- At most 64 passages for each check, 200,000 characters each and 1,500,000 in total.
+- The answer appears after the check, not word by word.
+- The report names the source of a sentence only when EOS returns it.
+- Reports are in English.
+- If your chat generator has a `streaming_callback`, the draft is shown before the check: leave it off.
+- Haystack's `DocumentSplitter` writes in `source_id` the id of the whole document. It counts only when the document has no file name or title.
+
+Tested versions and what was not tested: [TESTS.md](TESTS.md). Differences from the Dify plugin: [PARITY.md](PARITY.md).
+
+Licence: not yet chosen.
