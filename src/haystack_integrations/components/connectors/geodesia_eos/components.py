@@ -36,6 +36,7 @@ class EOSContextChecker(_Base):
     """
     Check the context, before the answer: are the documents enough, what is missing, hidden instructions.
 
+    It takes out of the documents those that are off topic, repeated or with hidden instructions (`removed` says which and why).
     When they are not enough it adds passages from the EOS graph to the documents.
     Place it between the retriever and the prompt builder.
     """
@@ -51,7 +52,7 @@ class EOSContextChecker(_Base):
         """
         self._connect(url, api_key, application, timeout); self.eos, self.as_of = eos, as_of
 
-    @component.output_types(documents=list[Document], enough=bool, action=str, missing=list[str], searches=list[str], hidden_instructions=bool, text=str, result=dict[str, Any])
+    @component.output_types(documents=list[Document], enough=bool, action=str, missing=list[str], searches=list[str], hidden_instructions=bool, removed=list[dict[str, str]], text=str, result=dict[str, Any])
     def run(self, query: str, documents: list[Document], as_of: str | None = None, eos: bool | None = None) -> dict[str, Any]:
         """
         :param query: The question.
@@ -60,9 +61,9 @@ class EOSContextChecker(_Base):
         :param eos: EOS on or off, for this run.
         """
         r = self._client(eos=self.eos if eos is None else eos).check_context(query, documents, as_of or self.as_of)
-        return {k: r[k] for k in ("documents", "enough", "action", "missing", "searches", "hidden_instructions", "text")} | {"result": {k: v for k, v in r.items() if k != "documents"}}
+        return {k: r[k] for k in ("documents", "enough", "action", "missing", "searches", "hidden_instructions", "removed", "text")} | {"result": {k: v for k, v in r.items() if k != "documents"}}
 
-    @component.output_types(documents=list[Document], enough=bool, action=str, missing=list[str], searches=list[str], hidden_instructions=bool, text=str, result=dict[str, Any])
+    @component.output_types(documents=list[Document], enough=bool, action=str, missing=list[str], searches=list[str], hidden_instructions=bool, removed=list[dict[str, str]], text=str, result=dict[str, Any])
     async def run_async(self, query: str, documents: list[Document], as_of: str | None = None, eos: bool | None = None) -> dict[str, Any]:
         """The same as run, without blocking the event loop."""
         return await in_thread(self.run, query, documents, as_of, eos)

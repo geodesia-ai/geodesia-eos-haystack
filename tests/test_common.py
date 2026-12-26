@@ -17,7 +17,7 @@ D = [Document(content="The recommended duration of treatment is 10 to 14 days.",
 
 
 def test_client_is_the_shared_one():
-    assert hashlib.sha256(pathlib.Path(client.__file__).read_bytes()).hexdigest() == "8878a143a41a148dd338fe8aaf89fb8d8df77abca6bbf533acd4217fa327cfaa"
+    assert hashlib.sha256(pathlib.Path(client.__file__).read_bytes()).hexdigest() == "b55c7348acf447f179e9917cb73d45757668c2c674e58bb5989ad7de871c57d9"
 
 
 @pytest.mark.parametrize("case", GOLDEN, ids=[c["name"] for c in GOLDEN])
@@ -100,3 +100,11 @@ def test_whole_and_split_are_the_same_document(eos, fake):
         eos.load_documents([d]); eos.load_documents(pieces); a, b = fake.bodies("/v2/knowledge/documents")[-2:]
         assert a["documents"][0]["id"] == b["documents"][0]["id"] == (name or d.id) and len(b["documents"][0]["passages"]) == 3
     eos.verify(Q, T, [Document(content="x", meta={"source_id": "mine", "title": "Guide"})]); assert fake.bodies("/v2/evaluate")[-1]["documents"][0]["source"]["id"] == "mine"
+
+
+def test_the_context_is_clean(eos, fake):
+    park = Document(content="Visitor parking is behind the building.", meta={"title": "Parking"})
+    r = eos.check_context(Q, [park, *D]); assert r["documents"] == D and r["documents"][0] is D[0] and r["context_cleaned"]
+    assert [(x["title"], x["reason"]) for x in r["removed"]] == [("Parking", "off_topic")] and "1 passage taken out of the context: off topic." in r["text"]
+    fake.enough = False; r = eos.check_context(Q, [*D, park]); assert len(r["documents"]) == 2 and r["documents"][0] is D[0] and r["added_from_graph"] == 1
+    r = eos.with_options(eos=False).check_context(Q, [park, *D]); assert r["documents"] == [park, *D] and not r["removed"]

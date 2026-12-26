@@ -5,6 +5,7 @@ Haystack is a library: there is no interface, so there are no pages, buttons or 
 | Dify | Here | What is missing and why |
 |---|---|---|
 | Check the context | `EOSContextChecker` | The system prompt of the model (`istruzioni`) is not sent |
+| Clean the context | `EOSContextChecker` | Same component as the check: `documents` is already clean |
 | Verify the answer | `EOSAnswerVerifier` | The highlighted answer and the link to the panel: they need pages |
 | Single rewrite with the host's model | `chat_generator` of `EOSAnswerVerifier` | |
 | Correct the prompt | `EOSPromptCorrector` | |

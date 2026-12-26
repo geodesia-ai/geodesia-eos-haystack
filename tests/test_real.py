@@ -36,6 +36,7 @@ def test_functions():
     v = EOSAnswerVerifier(online_check=True, **A).run(Q, T, D); print(v["report"]); assert v["deliverable"] and "**Online check**" in v["report"]
     r = EOSContextChecker(**A).run(Q, D); assert r["enough"] and r["result"]["instructions_checked"], r["result"]
     r = EOSContextChecker(**A).run("What is the price of the medicine?", D); assert not r["enough"] and not r["result"]["error"], r["result"]
+    r = EOSContextChecker(**A).run(Q, [Document(content="Visitors can park behind the building. The car park closes at 8 pm.", meta={"title": "Parking"}), *D]); assert r["result"]["context_cleaned"] and [x["title"] for x in r["removed"]] == ["Parking"] and r["documents"][:len(D)] == D, r["result"]          # EOS 1.12
     r = EOSPromptCorrector(**A).run("Use only this:\n[[CONTEXT]]\nAnswer.", D, F); assert r["verified"], r
     r = [EOSStatus(**A).run()["result"], *(EOSMemory(w, **A).run()["result"] for w in ("conflicts", "proposals", "history", "to_review"))]; assert not any(x["error"] for x in r), r
 
