@@ -44,7 +44,7 @@ ConditionalRouter([
 
 | Component | What it does | Outputs |
 |---|---|---|
-| `EOSContextChecker` | Before the answer: enough or not, what is missing, suggested searches, hidden instructions. Takes out the documents that are off topic, repeated or with hidden instructions. Adds passages from the EOS graph when something is missing | `documents`, `enough`, `action`, `missing`, `searches`, `hidden_instructions`, `removed`, `text`, `result` |
+| `EOSContextChecker` | Before the answer: enough or not, what is missing, suggested searches, hidden instructions. Takes out the documents that are repeated or carry hidden instructions. Adds passages from the EOS graph when something is missing | `documents`, `enough`, `action`, `missing`, `searches`, `hidden_instructions`, `removed`, `text`, `result` |
 | `EOSAnswerVerifier` | Checks every sentence. With a chat generator, rewrites once what does not hold and checks again | `output` (the text to show), `action`, `deliverable`, `report`, `answers`, `result` |
 | `EOSPromptCorrector` | A corrected prompt from a template that holds `[[CONTEXT]]` exactly once | `prompt`, `modified`, `verified`, `result` |
 | `EOSMemory` | `what`: `conflicts`, `proposals`, `history`, `to_review`, or `receipt` with an `evaluation_id` | `text`, `result` |
@@ -77,10 +77,10 @@ With EOS on, every accepted sentence is read once more together with the questio
 
 ## The clean context
 
-Before the model reads them, EOS takes out of the passages found those that are **off topic** for the question, **repeated**, or with **hidden instructions**, and says which and why in `removed`.
+Before the model reads them, EOS takes out of the passages found those that are **repeated** or carry **hidden instructions**, and says which and why in `removed`.
 
 - EOS decides, not the plugin. It needs EOS 1.12 or later: with an earlier one, or if EOS does not reply, nothing is taken out and `context_cleaned` is false.
-- When in doubt a passage stays. If the passages were enough to answer and without the off topic ones they are not, some of these come back, the nearest to the subject first, until they are enough again. If all are off topic, the nearest one stays.
+- Passages that are off topic stay. Taking them out did not make the answers better in our test: out of 400 questions 19 answers got better and 24 got worse, read blind by an AI.
 - A passage on the same subject but about another case (for example the dose for children when the question is about adults) counts as on topic. The check of the answer looks at that.
 
 ## Outcomes

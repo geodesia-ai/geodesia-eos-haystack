@@ -36,7 +36,7 @@ class EOSContextChecker(_Base):
     """
     Check the context, before the answer: are the documents enough, what is missing, hidden instructions.
 
-    It takes out of the documents those that are off topic, repeated or with hidden instructions (`removed` says which and why).
+    It takes out of the documents those that are repeated or carry hidden instructions (`removed` says which and why).
     When they are not enough it adds passages from the EOS graph to the documents.
     Place it between the retriever and the prompt builder.
     """

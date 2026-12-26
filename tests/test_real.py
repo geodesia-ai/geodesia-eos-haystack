@@ -36,7 +36,7 @@ def test_functions():
     v = EOSAnswerVerifier(online_check=True, **A).run(Q, T, D); print(v["report"]); assert v["deliverable"] and "**Online check**" in v["report"]
     r = EOSContextChecker(**A).run(Q, D); assert r["enough"] and r["result"]["instructions_checked"], r["result"]
     r = EOSContextChecker(**A).run("What is the price of the medicine?", D); assert not r["enough"] and not r["result"]["error"], r["result"]
-    r = EOSContextChecker(**A).run(Q, [Document(content="Visitors can park behind the building. The car park closes at 8 pm.", meta={"title": "Parking"}), *D]); assert r["result"]["context_cleaned"] and "Parking" in [x["title"] for x in r["removed"]] and r["documents"][0] == D[0], r["result"]          # EOS 1.12
+    r = EOSContextChecker(**A).run(Q, [Document(content="Visitors can park behind the building. The car park closes at 8 pm.", meta={"title": "Parking"}), *D, D[0]]); assert r["result"]["context_cleaned"] and [x["reason"] for x in r["removed"]] == ["duplicate"] and len(r["documents"]) == len(D) + 1, r["result"]          # EOS 1.12: a repeated passage goes out, an off topic one stays
     r = EOSPromptCorrector(**A).run("Use only this:\n[[CONTEXT]]\nAnswer.", D, F); assert r["verified"], r
     r = [EOSStatus(**A).run()["result"], *(EOSMemory(w, **A).run()["result"] for w in ("conflicts", "proposals", "history", "to_review"))]; assert not any(x["error"] for x in r), r
 
