@@ -21,6 +21,6 @@ Haystack is a library: there is no interface, so there are no pages, buttons or 
 | EOS application name, EOS address, EOS key | `application`, `url`, `api_key`, parameter of the components | |
 | Branches on the action | Haystack `ConditionalRouter` on `action` and `deliverable` | |
 | Round (`giro`) and case identifier (`caso`) | Pipeline loops with the `ConditionalRouter` and `max_runs_per_component` | EOS receives round 0, and 1 after the rewrite; no case identifier |
-| Language (`lingua`) | English | The shared report exists only in English |
+| Language | English | The same everywhere |
 | Button in the chat | Change the option for one request | No chat |
 | Pages: answer panel, Knowledge, Chat, Lab, Memory, Dashboard | | No interface |
