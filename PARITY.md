@@ -12,6 +12,7 @@ Haystack is a library: there is no interface, so there are no pages, buttons or 
 | Memory and receipts (Conflicts, Proposals, History, Reviews to do, Signed receipt) | `EOSMemory` | Read only. Proposals are approved in EOS or in the pages of the Dify plugin |
 | EOS status | `EOSStatus` | |
 | Load documents | `EOSDocumentLoader` | Not automatic: a library has no background work. Call it when your documents change |
+| Tables and scans read from the original file | `originals` of `EOSDocumentLoader` | You give the files: a library does not know where they are |
 | EOS – Epistemic Operating System | `eos`, parameter of the components | |
 | Think deeper | `think_deeper`, parameter of the components | |
 | Online check | `online_check`, parameter of the components | |

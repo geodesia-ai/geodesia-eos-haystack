@@ -227,13 +227,14 @@ class EOSDocumentLoader(_Base):
         self._connect(url, api_key, application, timeout)
 
     @component.output_types(documents=list[Document], complete=bool, text=str, result=dict[str, Any])
-    def run(self, documents: list[Document]) -> dict[str, Any]:
+    def run(self, documents: list[Document], originals: dict[str, Any] | None = None) -> dict[str, Any]:
         """
         :param documents: All the pieces of each document, in reading order, with a file name or a title in meta.
+        :param originals: File name or title of a document and its PDF, HTML or Markdown file, as a path or as bytes. EOS 1.14+ reads headings, pages and tables from it and does not keep it.
         """
-        r = self._client().load_documents(documents); return {"documents": documents, "complete": r["complete"], "text": r["text"], "result": r}
+        r = self._client().load_documents(documents, originals); return {"documents": documents, "complete": r["complete"], "text": r["text"], "result": r}
 
     @component.output_types(documents=list[Document], complete=bool, text=str, result=dict[str, Any])
-    async def run_async(self, documents: list[Document]) -> dict[str, Any]:
+    async def run_async(self, documents: list[Document], originals: dict[str, Any] | None = None) -> dict[str, Any]:
         """The same as run, without blocking the event loop."""
-        return await in_thread(self.run, documents)
+        return await in_thread(self.run, documents, originals)
