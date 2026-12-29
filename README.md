@@ -43,7 +43,7 @@ All judgements come from your EOS service (Epistemic Operating System). This pac
 
 ## Install
 
-    pip install https://github.com/geodesia-ai/geodesia-eos-haystack/releases/download/v0.1.0/geodesia_eos_haystack-0.1.0-py3-none-any.whl
+    pip install https://github.com/geodesia-ai/geodesia-eos-haystack/releases/download/v0.1.1/geodesia_eos_haystack-0.1.1-py3-none-any.whl
 
 Then set the address and the key of your EOS service:
 
