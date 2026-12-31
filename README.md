@@ -43,7 +43,7 @@ All judgements come from your EOS service (Epistemic Operating System). This pac
 
 ## Install
 
-    pip install https://github.com/geodesia-ai/geodesia-eos-haystack/releases/download/v0.1.2/geodesia_eos_haystack-0.1.2-py3-none-any.whl
+    pip install https://github.com/geodesia-ai/geodesia-eos-haystack/releases/download/v0.1.3/geodesia_eos_haystack-0.1.3-py3-none-any.whl
 
 Then set the address and the key of your EOS service:
 
@@ -69,7 +69,7 @@ Routing on the outcome:
 ```python
 ConditionalRouter([
     {"condition": "{{deliverable}}", "output": "{{output}}", "output_name": "deliver", "output_type": str},
-    {"condition": "{{action == 'RETRIEVE'}}", "output": "{{output}}", "output_name": "search_again", "output_type": str},
+    {"condition": "{{action == 'REGENERATE'}}", "output": "{{output}}", "output_name": "rewrite", "output_type": str},
     {"condition": "{{True}}", "output": "{{output}}", "output_name": "person", "output_type": str}])
 ```
 
@@ -132,7 +132,7 @@ Before the model reads them, EOS takes out of the passages found those that are 
 | `action` | Meaning |
 |---|---|
 | `ACCEPT` | Supported by the sources. If `deliverable` is false, EOS accepted it with a flag: use it with caution |
-| `RETRIEVE` | Information is missing: search again |
+| `RETRIEVE` | From the check of the context: information is missing, search again |
 | `REGENERATE` | Part of the answer does not hold: rewrite it |
 | `VERIFY` | Verify it before using it |
 | `REVIEW` | A person needs to check it |
